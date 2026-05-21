@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spa MINHIE</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">MI</div>
+          <div>
+            <strong>Spa MINHIE</strong>
+            <span>Quản lý spa, nhân viên, tài chính, chăm sóc khách</span>
+          </div>
+        </div>
+
+        <label class="role-switch">Vai trò đăng nhập
+          <select id="currentRole">
+            <option value="owner">Chủ spa</option>
+            <option value="manager">Quản lý</option>
+            <option value="reception">Lễ tân</option>
+            <option value="technician">Kỹ thuật viên</option>
+            <option value="accountant">Kế toán</option>
+            <option value="marketing">Marketing</option>
+          </select>
+        </label>
+
+        <nav class="nav">
+          <button class="nav-item active" data-view="dashboard" data-module="dashboard">Tổng quan</button>
+          <button class="nav-item" data-view="calendar" data-module="calendar">Vị trí</button>
+          <button class="nav-item" data-view="appointments" data-module="appointments">Lịch hẹn</button>
+          <button class="nav-item" data-view="inventory" data-module="treatments">Hàng hóa</button>
+          <button class="nav-item" data-view="orders" data-module="appointments">Đơn hàng</button>
+          <button class="nav-item" data-view="customers" data-module="customers">Khách hàng</button>
+          <button class="nav-item" data-view="staff" data-module="staff">Nhân viên</button>
+          <button class="nav-item" data-view="accounting" data-module="accounting">Sổ quỹ</button>
+          <button class="nav-item" data-view="analytics" data-module="analytics">Phân tích</button>
+          <button class="nav-item" data-view="more" data-module="permissions">Khác⌄</button>
+        </nav>
+        <div class="kv-top-actions">
+          <button data-switch="webstore">Bán online ▾</button>
+          <button data-switch="appointments">+ Đặt lịch</button>
+          <button data-switch="cashier">🛒 Thu ngân</button>
+          <button data-switch="inbox">🔔</button>
+          <button data-switch="apiSecurity">?</button>
+          <button data-switch="permissions">⚙</button>
+          <button class="avatar">●</button>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="todayLabel">Hôm nay</p>
+            <h1 id="pageTitle">Tổng quan Spa MINHIE</h1>
+            <p class="topbar-subtitle">Theo dõi lịch hẹn, doanh thu, nhân viên và chăm sóc khách trên một màn hình.</p>
+          </div>
+          <div class="top-actions">
+            <input id="globalSearch" type="search" placeholder="Tìm khách, SĐT, dịch vụ, chiến dịch..." />
+            <button id="resetDemo" class="ghost-button">Tải dữ liệu mẫu</button>
+          </div>
+        </header>
+
+        <section id="dashboard" class="view active">
+          <div class="kv-dashboard-replica">
+            <div class="kv-replica-main">
+              <div class="kv-replica-top">
+                <section class="kv-dash-card appointment-today">
+                  <div class="kv-card-title">Lịch hẹn hôm nay</div>
+                  <strong id="kvTodayBookings">0</strong>
+                  <div class="kv-card-foot">
+                    <span class="kv-badge muted">⊖ 0%</span>
+                    <span>So với hôm qua</span>
+                  </div>
+                  <div class="kv-gauge"><span id="kvBookingCompletion">0%</span><small>Hoàn thành: <b id="kvDoneBookings">0</b> lịch</small></div>
+                </section>
+
+                <section class="kv-dash-card customer-today">
+                  <div class="kv-card-title">Khách hàng hôm nay</div>
+                  <strong id="kvTodayCustomers">0</strong>
+                  <div class="kv-legend">
+                    <span><i></i> Khách mới <b id="kvNewCustomers">0 lượt</b></span>
+                    <span><i></i> Khách cũ quay lại <b id="kvReturnCustomers">0 lượt</b></span>
+                    <span><i></i> Khách lẻ <b id="kvWalkinCustomers">0 lượt</b></span>
+                  </div>
+                  <div class="kv-pie" id="kvCustomerPie"></div>
+                </section>
+
+                <section class="kv-dash-card cash-today">
+                  <div class="kv-card-title">Thu chi hôm nay <span class="info-dot">i</span></div>
+                  <strong id="kvCashToday">0</strong>
+                  <button class="kv-link" data-switch="finance">Chi tiết</button>
+                  <div class="kv-legend">
+                    <span><i></i> Tổng thu <b id="kvTotalIncome">0</b></span>
+                    <span><i></i> Tổng chi <b id="kvTotalExpense">0</b></span>
+                  </div>
+                  <div class="kv-mini-bars"><span></span><span></span></div>
+                </section>
+              </div>
+
+              <div class="kv-chart-row">
+                <section class="kv-chart-card">
+                  <div class="kv-chart-head">
+                    <div>
+                      <h2>Lượng khách hàng</h2>
+                      <span class="kv-chip" id="kvCustomerTotalChip">0 lượt khách</span>
+                    </div>
+                    <select><option>Tháng này</option><option>Hôm nay</option></select>
+                  </div>
+                  <div class="kv-tabs"><button class="active">Theo giờ</button><button>Theo ngày</button><button>Theo thứ</button></div>
+                  <div id="customerHourChart" class="kv-line-chart"></div>
+                </section>
+
+                <section class="kv-chart-card">
+                  <div class="kv-chart-head">
+                    <div>
+                      <h2>Doanh thu thuần</h2>
+                      <span class="kv-chip blue" id="kvNetRevenueChip">0</span>
+                      <span class="kv-chip green" id="kvInvoiceChip">0 hóa đơn</span>
+                      <span class="kv-chip orange" id="kvReturnChip">0 trả hàng</span>
+                    </div>
+                    <select><option>Tháng này</option><option>Hôm nay</option></select>
+                  </div>
+                  <div class="kv-tabs"><button class="active">Theo giờ</button><button>Theo ngày</button><button>Theo thứ</button></div>
+                  <div id="revenueHourChart" class="kv-column-chart"></div>
+                </section>
+              </div>
+
+              <section class="kv-chart-card kv-staff-card">
+                <div class="kv-chart-head">
+                  <h2>Top nhân viên xuất sắc <button class="kv-link" data-switch="payroll">Chi tiết</button></h2>
+                  <select><option>Hôm nay</option><option>Tháng này</option></select>
+                </div>
+                <div id="kvTopStaffList" class="kv-staff-ranking"></div>
+              </section>
+
+              <section class="kv-chart-card kv-product-card">
+                <div class="kv-chart-head">
+                  <div>
+                    <h2>Top 5 hàng hoá bán chạy</h2>
+                    <span>Doanh thu thuần</span>
+                  </div>
+                  <select><option>Tháng này</option><option>Hôm nay</option></select>
+                </div>
+                <div class="kv-tabs product-tabs"><button class="active">Dịch vụ</button><button>Gói dịch vụ, liệu trình</button><button>Thẻ tài khoản</button><button>Sản phẩm</button></div>
+                <div id="kvTopProducts" class="kv-product-ranking"></div>
+              </section>
+            </div>
+
+            <aside class="kv-replica-side">
+              <section class="kv-side-action">
+                <div><span>💰</span><strong>Vay vốn</strong></div>
+                <div><span>🛒</span><strong>Thanh toán</strong></div>
+              </section>
+              <section class="kv-side-banner">
+                <span>Tiện ích mới dành cho Nhân viên</span>
+                <strong>Xem hoa hồng<br>trên Zalo Mini App</strong>
+              </section>
+              <section class="kv-side-panel">
+                <h2>Nhắc việc</h2>
+                <h3>Chăm sóc khách hàng</h3>
+                <div class="kv-reminder-item"><span>👤</span>Có <b id="kvDebtCustomers">0 khách hàng</b> đang nợ từ <b>1</b></div>
+                <h3>Hàng hóa</h3>
+                <div class="kv-reminder-item danger"><span>📦</span>Có <b id="kvStockAlerts">0 hàng hóa vượt</b> định mức tồn</div>
+              </section>
+              <section class="kv-side-panel upcoming">
+                <h2>Lịch hẹn chưa tới</h2>
+                <div id="kvUpcomingWidget" class="kv-upcoming-widget"></div>
+              </section>
+              <section class="kv-side-panel">
+                <h2>Hoạt động gần đây</h2>
+                <div id="kvRecentActivities" class="kv-recent-list"></div>
+              </section>
+            </aside>
+          </div>
+          <div class="kv-filterbar">
+            <div class="kv-filter-left">
+              <label>Chi nhánh
+                <select>
+                  <option>Spa MINHIE - Cơ sở chính</option>
+                </select>
+              </label>
+              <label>Thời gian
+                <select>
+                  <option>Hôm nay</option>
+                  <option>7 ngày gần nhất</option>
+                  <option>Tháng này</option>
+                </select>
+              </label>
+            </div>
+            <div class="kv-quick-actions">
+              <button class="primary-button" data-switch="appointments">+ Đặt lịch</button>
+              <button class="ghost-button" data-switch="finance">Thu/chi</button>
+              <button class="ghost-button" data-switch="inbox">Inbox</button>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric revenue"><span>Doanh thu tháng</span><strong id="monthRevenue">0đ</strong><small id="revenueDelta">0 giao dịch</small></article>
+            <article class="metric profit"><span>Lợi nhuận tạm tính</span><strong id="monthProfit">0đ</strong><small>Sau lương và chi phí</small></article>
+            <article class="metric"><span>Lịch hôm nay</span><strong id="todayBookings">0</strong><small id="todayDone">0 hoàn thành</small></article>
+            <article class="metric"><span>Thanh toán chờ</span><strong id="pendingPayments">0đ</strong><small>Yêu cầu thanh toán</small></article>
+            <article class="metric"><span>Thẻ liệu trình còn buổi</span><strong id="activeCards">0</strong><small>Đang sử dụng</small></article>
+            <article class="metric"><span>Lead marketing</span><strong id="leadCount">0</strong><small id="marketingCost">0đ ngân sách</small></article>
+          </div>
+
+          <div class="kv-overview-grid">
+            <section class="kv-summary-card">
+              <div>
+                <span>Doanh thu hoàn thành</span>
+                <strong id="completedRevenue">0đ</strong>
+              </div>
+              <small>Dịch vụ đã thu hoặc hoàn thành</small>
+            </section>
+            <section class="kv-summary-card">
+              <div>
+                <span>Tỷ lệ hoàn thành lịch</span>
+                <strong id="bookingRate">0%</strong>
+              </div>
+              <small>So với tổng lịch không hủy</small>
+            </section>
+            <section class="kv-summary-card">
+              <div>
+                <span>Giá trị trung bình</span>
+                <strong id="averageTicket">0đ</strong>
+              </div>
+              <small>Mỗi lịch hoàn thành</small>
+            </section>
+            <section class="kv-summary-card">
+              <div>
+                <span>Nhân viên đang có công</span>
+                <strong id="staffOnShift">0</strong>
+              </div>
+              <small>Theo bảng chấm công hôm nay</small>
+            </section>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel wide">
+              <div class="panel-head">
+                <h2>Dòng tiền 6 tháng</h2>
+                <span class="pill">Doanh thu / Chi phí / Lợi nhuận</span>
+              </div>
+              <div id="profitChart" class="bar-chart"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Trạng thái booking</h2>
+                <button class="text-button" data-switch="calendar">Mở lịch</button>
+              </div>
+              <div id="bookingStatusBoard" class="kv-status-board"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Dịch vụ nổi bật</h2>
+                <button class="text-button" data-switch="webstore">Website</button>
+              </div>
+              <div id="serviceRanking" class="stack-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Lịch sắp tới</h2>
+                <button class="text-button" data-switch="appointments">Xem lịch</button>
+              </div>
+              <div id="upcomingList" class="stack-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Hiệu suất nhân viên</h2>
+                <button class="text-button" data-switch="payroll">Bảng lương</button>
+              </div>
+              <div id="staffPerformance" class="stack-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Inbox cần xử lý</h2>
+                <button class="text-button" data-switch="inbox">Mở chat</button>
+              </div>
+              <div id="inboxPreview" class="stack-list"></div>
+            </section>
+            <section class="panel wide">
+              <div class="panel-head">
+                <h2>Cảnh báo vận hành</h2>
+                <span class="pill">Tự động gợi ý</span>
+              </div>
+              <div id="quickAlerts" class="kv-alert-grid"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="inventory" class="view">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Hàng hóa</h2>
+              <span class="pill">Dịch vụ / Liệu trình / Sản phẩm</span>
+            </div>
+            <div class="kv-tabs product-tabs"><button class="active">Danh sách hàng hoá</button><button>Thiết lập giá</button><button>Kiểm kho</button><button>Nhập hàng</button></div>
+            <div id="inventoryList" class="kv-product-ranking"></div>
+          </section>
+        </section>
+
+        <section id="orders" class="view">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Đơn hàng</h2>
+              <button class="primary-button" data-switch="cashier">+ Tạo hóa đơn</button>
+            </div>
+            <div class="kv-tabs product-tabs"><button class="active">Hóa đơn</button><button>Trả hàng</button><button>Đặt lịch</button></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Mã</th><th>Khách hàng</th><th>Dịch vụ</th><th>Thời gian</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thanh toán</th></tr></thead>
+                <tbody id="orderTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="cashier" class="view">
+          <div class="split-layout">
+            <form id="cashierForm" class="panel form-panel">
+              <h2>Thu ngân</h2>
+              <label>Khách hàng <select id="cashierCustomer"></select></label>
+              <label>Dịch vụ / hàng hóa <select id="cashierService"></select></label>
+              <div class="form-row">
+                <label>Số tiền <input id="cashierAmount" type="number" min="0" step="50000" required /></label>
+                <label>Thanh toán
+                  <select id="cashierMethod"><option>Tiền mặt</option><option>Chuyển khoản QR</option><option>Thẻ</option></select>
+                </label>
+              </div>
+              <button class="primary-button" type="submit">Thanh toán</button>
+            </form>
+            <section class="panel">
+              <div class="panel-head"><h2>Hóa đơn vừa tạo</h2><span id="cashierSummary" class="pill">0 hóa đơn</span></div>
+              <div id="cashierInvoices" class="stack-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="more" class="view">
+          <section class="panel">
+            <div class="panel-head"><h2>Khác</h2><span class="pill">Tích hợp & thiết lập</span></div>
+            <div class="feature-list">
+              <div data-switch="marketing"><strong>CSKH & Marketing</strong><span>Voucher, khuyến mại, tin nhắn Zalo/SMS/Email.</span></div>
+              <div data-switch="webstore"><strong>Bán online</strong><span>Đặt lịch online, website cửa hàng, Facebook Fanpage.</span></div>
+              <div data-switch="integrations"><strong>Zalo & QR</strong><span>Gửi nhắc hẹn, tạo yêu cầu thanh toán, nhật ký tích hợp.</span></div>
+              <div data-switch="permissions"><strong>Thiết lập</strong><span>Phân quyền, API, bảo mật.</span></div>
+            </div>
+          </section>
+        </section>
+
+        <section id="tasks" class="view">
+          <div class="split-layout">
+            <form id="taskForm" class="panel form-panel">
+              <h2>Giao việc nhân viên</h2>
+              <label>Tiêu đề <input id="taskTitle" required placeholder="Gọi xác nhận lịch khách VIP" /></label>
+              <label>Nhân viên <select id="taskStaff" required></select></label>
+              <div class="form-row">
+                <label>Hạn xử lý <input id="taskDueDate" type="date" required /></label>
+                <label>Ưu tiên
+                  <select id="taskPriority"><option>Cao</option><option>Trung bình</option><option>Thấp</option></select>
+                </label>
+              </div>
+              <label>Mô tả <textarea id="taskNote" rows="4"></textarea></label>
+              <button class="primary-button" type="submit">Lưu công việc</button>
+            </form>
+            <section class="panel table-panel">
+              <div class="panel-head"><h2>Danh sách công việc</h2><span id="taskSummary" class="pill">0 việc</span></div>
+              <div id="taskBoard" class="kanban"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="calendar" class="view">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Lịch hẹn theo ngày / tuần / tháng</h2>
+              <div class="segmented" id="calendarMode">
+                <button class="active" data-mode="day">Ngày</button>
+                <button data-mode="week">Tuần</button>
+                <button data-mode="month">Tháng</button>
+              </div>
+            </div>
+            <div id="calendarGrid" class="calendar-grid"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Tự động nhắc hẹn</h2><span class="pill">ZNS / SMS / Inbox</span></div>
+            <div id="reminderList" class="stack-list"></div>
+          </section>
+        </section>
+
+        <section id="appointments" class="view">
+          <div class="split-layout">
+            <form id="appointmentForm" class="panel form-panel">
+              <h2>Thêm lịch hẹn</h2>
+              <label>Khách hàng <select id="appointmentCustomer" required></select></label>
+              <label>Dịch vụ <input id="appointmentService" required placeholder="Chăm sóc da chuyên sâu" /></label>
+              <label>Nhân viên phụ trách <select id="appointmentStaff" required></select></label>
+              <div class="form-row">
+                <label>Ngày <input id="appointmentDate" type="date" required /></label>
+                <label>Giờ <input id="appointmentTime" type="time" required /></label>
+              </div>
+              <div class="form-row">
+                <label>Giá dịch vụ <input id="appointmentPrice" type="number" min="0" step="50000" required /></label>
+                <label>Giá vốn <input id="appointmentCost" type="number" min="0" step="50000" value="0" /></label>
+              </div>
+              <div class="form-row">
+                <label>Trạng thái
+                  <select id="appointmentStatus">
+                    <option>Đã đặt</option><option>Đã đến</option><option>Hoàn thành</option><option>Hủy</option>
+                  </select>
+                </label>
+                <label>Thanh toán
+                  <select id="appointmentPaymentStatus">
+                    <option>Chưa thanh toán</option><option>Đã gửi yêu cầu</option><option>Đã thanh toán</option>
+                  </select>
+                </label>
+              </div>
+              <button class="primary-button" type="submit">Lưu lịch hẹn</button>
+            </form>
+            <section class="panel table-panel">
+              <div class="panel-head">
+                <h2>Danh sách lịch hẹn</h2>
+                <select id="appointmentFilter">
+                  <option value="all">Tất cả</option><option>Đã đặt</option><option>Đã đến</option><option>Hoàn thành</option><option>Hủy</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Thời gian</th><th>Khách</th><th>Dịch vụ</th><th>NV</th><th>Giá</th><th>Lãi gộp</th><th>TT</th><th>Thanh toán</th><th></th></tr></thead>
+                  <tbody id="appointmentTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="customers" class="view">
+          <div class="split-layout">
+            <form id="customerForm" class="panel form-panel">
+              <h2>Thêm khách hàng</h2>
+              <label>Họ tên <input id="customerName" required placeholder="Nguyễn Minh Anh" /></label>
+              <label>Số điện thoại <input id="customerPhone" required placeholder="09..." /></label>
+              <label>Nguồn khách
+                <select id="customerSource"><option>Facebook</option><option>TikTok</option><option>Zalo</option><option>Google</option><option>Khách giới thiệu</option><option>Đi ngang</option></select>
+              </label>
+              <label>Ghi chú chăm sóc <textarea id="customerNote" rows="4"></textarea></label>
+              <button class="primary-button" type="submit">Lưu khách hàng</button>
+            </form>
+            <section class="panel table-panel"><div class="panel-head"><h2>Hồ sơ khách hàng</h2></div><div id="customerCards" class="card-grid"></div></section>
+          </div>
+        </section>
+
+        <section id="treatments" class="view">
+          <div class="split-layout">
+            <form id="treatmentForm" class="panel form-panel">
+              <h2>Bán thẻ liệu trình</h2>
+              <label>Khách hàng <select id="treatmentCustomer" required></select></label>
+              <label>Tên liệu trình <input id="treatmentName" required placeholder="Trị mụn 6 buổi" /></label>
+              <div class="form-row">
+                <label>Tổng buổi <input id="treatmentSessions" type="number" min="1" value="6" required /></label>
+                <label>Đã dùng <input id="treatmentUsed" type="number" min="0" value="0" required /></label>
+              </div>
+              <div class="form-row">
+                <label>Giá bán <input id="treatmentPrice" type="number" min="0" step="100000" required /></label>
+                <label>Hết hạn <input id="treatmentExpiry" type="date" required /></label>
+              </div>
+              <button class="primary-button" type="submit">Lưu thẻ liệu trình</button>
+            </form>
+            <section class="panel table-panel">
+              <div class="panel-head"><h2>Thẻ liệu trình</h2><span id="treatmentSummary" class="pill">0 thẻ</span></div>
+              <div id="treatmentCards" class="card-grid"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="staff" class="view">
+          <div class="split-layout">
+            <form id="staffForm" class="panel form-panel">
+              <h2>Thêm nhân viên</h2>
+              <label>Họ tên <input id="staffName" required placeholder="Trần Ngọc Linh" /></label>
+              <div class="form-row">
+                <label>Chức vụ
+                  <select id="staffRole"><option>Kỹ thuật viên</option><option>Lễ tân</option><option>Quản lý</option><option>Kế toán</option><option>Marketing</option></select>
+                </label>
+                <label>Quyền hệ thống
+                  <select id="staffPermissionRole"><option value="technician">Kỹ thuật viên</option><option value="reception">Lễ tân</option><option value="manager">Quản lý</option><option value="accountant">Kế toán</option><option value="marketing">Marketing</option></select>
+                </label>
+              </div>
+              <div class="form-row">
+                <label>Lương cơ bản <input id="staffBaseSalary" type="number" min="0" step="500000" required /></label>
+                <label>Hoa hồng % <input id="staffCommission" type="number" min="0" max="100" step="1" required /></label>
+              </div>
+              <label>Ngày công tháng này <input id="staffWorkdays" type="number" min="0" max="31" value="26" required /></label>
+              <button class="primary-button" type="submit">Lưu nhân viên</button>
+            </form>
+            <section class="panel table-panel">
+              <div class="panel-head"><h2>Danh sách nhân viên</h2></div>
+              <div class="table-wrap"><table><thead><tr><th>Nhân viên</th><th>Chức vụ</th><th>Quyền</th><th>Lương cơ bản</th><th>Hoa hồng</th><th>Ngày công</th><th></th></tr></thead><tbody id="staffTable"></tbody></table></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="attendance" class="view">
+          <div class="split-layout">
+            <form id="attendanceForm" class="panel form-panel">
+              <h2>Chấm công</h2>
+              <label>Nhân viên <select id="attendanceStaff" required></select></label>
+              <div class="form-row">
+                <label>Ngày <input id="attendanceDate" type="date" required /></label>
+                <label>Hình thức
+                  <select id="attendanceMethod"><option>QR</option><option>Vân tay</option><option>Thủ công</option></select>
+                </label>
+              </div>
+              <div class="form-row">
+                <label>Vào ca <input id="attendanceCheckIn" type="time" required /></label>
+                <label>Ra ca <input id="attendanceCheckOut" type="time" required /></label>
+              </div>
+              <label>Loại công
+                <select id="attendanceUnit"><option value="1">Cả ngày</option><option value="0.5">Nửa ngày</option><option value="hourly">Theo giờ</option><option value="shift">Theo ca</option></select>
+              </label>
+              <button class="primary-button" type="submit">Lưu chấm công</button>
+            </form>
+            <section class="panel table-panel">
+              <div class="panel-head"><h2>Bảng chấm công</h2><span id="attendanceSummary" class="pill">0 bản ghi</span></div>
+              <div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Nhân viên</th><th>Vào</th><th>Ra</th><th>Công</th><th>Muộn/Sớm</th><th>OT</th><th>Phạt</th><th>Hình thức</th><th></th></tr></thead><tbody id="attendanceTable"></tbody></table></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="payroll" class="view">
+          <section class="panel">
+            <div class="panel-head"><h2>Bảng lương tháng</h2><span id="payrollTotal" class="pill">Tổng: 0đ</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Nhân viên</th><th>Doanh thu phục vụ</th><th>Lương cơ bản</th><th>Lương theo công</th><th>Hoa hồng</th><th>Thưởng/Phạt</th><th>Tổng lương</th></tr></thead><tbody id="payrollTable"></tbody></table></div>
+          </section>
+        </section>
+
+        <section id="finance" class="view">
+          <div class="split-layout">
+            <form id="transactionForm" class="panel form-panel">
+              <h2>Thêm thu/chi</h2>
+              <label>Loại <select id="transactionType"><option value="income">Thu</option><option value="expense">Chi</option></select></label>
+              <label>Hạng mục <input id="transactionCategory" required placeholder="Mỹ phẩm, thuê mặt bằng, bán liệu trình..." /></label>
+              <div class="form-row">
+                <label>Số tiền <input id="transactionAmount" type="number" min="0" step="50000" required /></label>
+                <label>Ngày <input id="transactionDate" type="date" required /></label>
+              </div>
+              <label>Ghi chú <textarea id="transactionNote" rows="3"></textarea></label>
+              <button class="primary-button" type="submit">Lưu thu/chi</button>
+            </form>
+            <section class="panel table-panel">
+              <div class="panel-head"><h2>Doanh thu & lợi nhuận</h2><span id="profitSummary" class="pill">0đ</span></div>
+              <div class="finance-cards">
+                <div><span>Doanh thu</span><strong id="financeRevenue">0đ</strong></div>
+                <div><span>Giá vốn</span><strong id="financeCost">0đ</strong></div>
+                <div><span>Chi phí</span><strong id="financeExpense">0đ</strong></div>
+                <div><span>Lợi nhuận</span><strong id="financeProfit">0đ</strong></div>
+              </div>
+              <div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Loại</th><th>Hạng mục</th><th>Số tiền</th><th>Ghi chú</th><th></th></tr></thead><tbody id="transactionTable"></tbody></table></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="accounting" class="view">
+          <section class="panel">
+            <div class="panel-head"><h2>Kế toán</h2><span id="accountingSummary" class="pill">Sổ quỹ</span></div>
+            <div class="finance-cards">
+              <div><span>Tiền vào</span><strong id="cashIn">0đ</strong></div>
+              <div><span>Tiền ra</span><strong id="cashOut">0đ</strong></div>
+              <div><span>Công nợ khách</span><strong id="receivable">0đ</strong></div>
+              <div><span>Số dư tạm tính</span><strong id="cashBalance">0đ</strong></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Nghiệp vụ</th><th>Thu</th><th>Chi</th><th>Trạng thái</th></tr></thead><tbody id="ledgerTable"></tbody></table></div>
+          </section>
+        </section>
+
+        <section id="marketing" class="view">
+          <div class="split-layout">
+            <form id="campaignForm" class="panel form-panel">
+              <h2>Thêm chiến dịch</h2>
+              <label>Tên chiến dịch <input id="campaignName" required placeholder="Ưu đãi chăm sóc da cuối tháng" /></label>
+              <label>Kênh <select id="campaignChannel"><option>Facebook</option><option>TikTok</option><option>Zalo</option><option>Google</option><option>SMS</option></select></label>
+              <div class="form-row">
+                <label>Ngân sách <input id="campaignBudget" type="number" min="0" step="500000" required /></label>
+                <label>Lead <input id="campaignLeads" type="number" min="0" step="1" required /></label>
+              </div>
+              <label>Trạng thái <select id="campaignStatus"><option>Đang chạy</option><option>Lên kế hoạch</option><option>Tạm dừng</option><option>Hoàn thành</option></select></label>
+              <button class="primary-button" type="submit">Lưu chiến dịch</button>
+            </form>
+            <section class="panel table-panel"><div class="panel-head"><h2>Marketing</h2><span id="marketingSummary" class="pill">0 chiến dịch</span></div><div id="campaignCards" class="card-grid"></div></section>
+          </div>
+        </section>
+
+        <section id="webstore" class="view">
+          <section class="public-hero">
+            <div>
+              <span>Website Spa MINHIE</span>
+              <h2>Spa MINHIE</h2>
+              <p>Giới thiệu hình ảnh, dịch vụ, không gian cửa hàng và đặt hẹn online.</p>
+              <button class="primary-button" data-switch="appointments">Đặt hẹn tại quầy</button>
+            </div>
+          </section>
+          <div class="dashboard-grid">
+            <section class="panel wide">
+              <div class="panel-head"><h2>Dịch vụ nổi bật</h2><span class="pill">Website public</span></div>
+              <div id="serviceShowcase" class="service-grid"></div>
+            </section>
+            <form id="onlineBookingForm" class="panel form-panel">
+              <h2>Đặt hẹn online</h2>
+              <label>Họ tên <input id="onlineName" required /></label>
+              <label>Số điện thoại <input id="onlinePhone" required /></label>
+              <label>Dịch vụ <select id="onlineService" required></select></label>
+              <div class="form-row">
+                <label>Ngày <input id="onlineDate" type="date" required /></label>
+                <label>Giờ <input id="onlineTime" type="time" required /></label>
+              </div>
+              <button class="primary-button" type="submit">Gửi yêu cầu đặt hẹn</button>
+            </form>
+            <section class="panel">
+              <div class="panel-head"><h2>Yêu cầu online</h2><span id="onlineBookingSummary" class="pill">0 yêu cầu</span></div>
+              <div id="onlineBookingList" class="stack-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="integrations" class="view">
+          <div class="integration-grid">
+            <form id="paymentRequestForm" class="panel form-panel">
+              <h2>Yêu cầu thanh toán QR động</h2>
+              <label>Khách hàng <select id="paymentCustomer" required></select></label>
+              <div class="form-row">
+                <label>Số tiền <input id="paymentAmount" type="number" min="0" step="50000" required /></label>
+                <label>Mã đơn <input id="paymentCode" required /></label>
+              </div>
+              <div class="form-row">
+                <label>Ngân hàng <input id="paymentBank" value="MB" required /></label>
+                <label>Số tài khoản <input id="paymentAccount" value="0123456789" required /></label>
+              </div>
+              <label>Gắn với lịch hẹn
+                <select id="paymentAppointment"></select>
+              </label>
+              <button class="primary-button" type="submit">Tạo yêu cầu thanh toán</button>
+              <div id="qrBox" class="qr-box"></div>
+            </form>
+
+            <form id="znsForm" class="panel form-panel">
+              <h2>Zalo ZNS</h2>
+              <label>Người nhận <select id="znsCustomer" required></select></label>
+              <label>Mẫu tin
+                <select id="znsTemplate"><option>Nhắc lịch hẹn</option><option>Xác nhận thanh toán</option><option>Cảm ơn sau dịch vụ</option><option>Nhắc liệu trình còn buổi</option></select>
+              </label>
+              <label>Nội dung <textarea id="znsMessage" rows="4" required></textarea></label>
+              <button class="primary-button" type="submit">Đưa vào hàng chờ gửi</button>
+            </form>
+
+            <section class="panel wide">
+              <div class="panel-head"><h2>Nhật ký Zalo & thanh toán</h2><span class="pill">Cần backend để gửi thật</span></div>
+              <div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Kênh</th><th>Khách</th><th>Nội dung</th><th>Trạng thái</th></tr></thead><tbody id="integrationLogTable"></tbody></table></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="inbox" class="view">
+          <div class="inbox-layout">
+            <section class="panel conversation-list"><div class="panel-head"><h2>Fanpage & Zalo OA</h2></div><div id="conversationList"></div></section>
+            <section class="panel chat-panel">
+              <div class="panel-head"><h2 id="chatTitle">Chọn hội thoại</h2><span id="chatChannel" class="pill">Inbox</span></div>
+              <div id="chatMessages" class="chat-messages"></div>
+              <form id="chatForm" class="chat-form">
+                <input id="chatInput" placeholder="Nhập tin nhắn..." />
+                <button class="primary-button">Gửi</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section id="customerApp" class="view">
+          <div class="phone-preview">
+            <section class="phone-screen">
+              <div class="phone-top"><strong>MINHIE</strong><span>App khách hàng</span></div>
+              <div id="customerAppPreview" class="stack-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h2>Chức năng app khách hàng</h2><span class="pill">Hi Kiot style</span></div>
+              <div class="feature-list">
+                <div><strong>Theo dõi liệu trình</strong><span>Số buổi còn lại, hạn dùng, lịch sử sử dụng.</span></div>
+                <div><strong>Thẻ tài khoản</strong><span>Số dư, điểm tích lũy, hạng thành viên.</span></div>
+                <div><strong>Lịch sử thanh toán</strong><span>Dịch vụ, liệu trình, QR, trạng thái công nợ.</span></div>
+                <div><strong>Đặt hẹn tới salon</strong><span>Khách gửi yêu cầu, lễ tân xác nhận trên phần mềm.</span></div>
+                <div><strong>Nhận thông báo</strong><span>Nhắc hẹn, khuyến mãi, liệu trình sắp hết buổi.</span></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="apiSecurity" class="view">
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-head"><h2>Public API</h2><span class="pill">Gói cao cấp</span></div>
+              <div id="apiEndpointList" class="stack-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h2>An toàn, bảo mật</h2><span class="pill">Checklist</span></div>
+              <div id="securityList" class="feature-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="prescriptions" class="view">
+          <div class="split-layout">
+            <form id="prescriptionForm" class="panel form-panel">
+              <h2>Đơn thuốc từng buổi</h2>
+              <label>Khách hàng <select id="prescriptionCustomer" required></select></label>
+              <label>Buổi điều trị <input id="prescriptionSession" required placeholder="Buổi 2 - trị mụn" /></label>
+              <label>Sản phẩm/thuốc dùng <textarea id="prescriptionItems" rows="4" required></textarea></label>
+              <label>Dặn dò sau buổi <textarea id="prescriptionAdvice" rows="4"></textarea></label>
+              <button class="primary-button" type="submit">Lưu đơn thuốc</button>
+            </form>
+            <section class="panel table-panel">
+              <div class="panel-head"><h2>Hồ sơ đơn thuốc</h2><span class="pill">Sắp ra mắt</span></div>
+              <div id="prescriptionCards" class="card-grid"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="analytics" class="view">
+          <div class="metric-grid">
+            <article class="metric revenue"><span>Dự báo doanh thu tháng tới</span><strong id="forecastRevenue">0đ</strong><small>Theo đà hiện tại</small></article>
+            <article class="metric profit"><span>Khách có nguy cơ rời bỏ</span><strong id="churnRisk">0</strong><small>Cần chăm sóc lại</small></article>
+            <article class="metric"><span>Dịch vụ bán chạy</span><strong id="topService">-</strong><small>Theo lịch hoàn thành</small></article>
+            <article class="metric"><span>Nhân viên nổi bật</span><strong id="topStaff">-</strong><small>Theo doanh thu phục vụ</small></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel wide"><div class="panel-head"><h2>Khuyến nghị kinh doanh thông minh</h2><span class="pill">AI rules demo</span></div><div id="recommendationList" class="feature-list"></div></section>
+            <section class="panel"><div class="panel-head"><h2>Tối ưu hàng hóa</h2></div><div id="inventoryAdvice" class="stack-list"></div></section>
+            <section class="panel"><div class="panel-head"><h2>Tối ưu nhân viên & tài chính</h2></div><div id="operationAdvice" class="stack-list"></div></section>
+          </div>
+        </section>
+
+        <section id="permissions" class="view">
+          <section class="panel">
+            <div class="panel-head"><h2>Phân quyền nhân viên</h2><span class="pill">Theo vai trò</span></div>
+            <div id="permissionMatrix" class="permission-grid"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
